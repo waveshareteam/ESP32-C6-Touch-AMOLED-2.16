@@ -53,7 +53,6 @@
 | [05_WIFI_STA](examples/esp-idf/05_WIFI_STA/README_ZH.md) | 连接 Wi-Fi 网络并显示分配到的 IP 地址。 |
 | [06_WIFI_AP](examples/esp-idf/06_WIFI_AP/README_ZH.md) | 创建 Wi-Fi 热点并显示已连接设备数。 |
 | [07_Audio_Test](examples/esp-idf/07_Audio_Test/README_ZH.md) | 将麦克风录音保存到 SPIFFS，回放录音或播放内置 PCM 片段。 |
-| [08_LVGL_V8_Test](examples/esp-idf/08_LVGL_V8_Test/README_ZH.md) | 运行 LVGL 8 控件演示，测试触控和亮度循环。 |
 | [09_LVGL_V9_Test](examples/esp-idf/09_LVGL_V9_Test/README_ZH.md) | 运行 LVGL 9 控件演示，测试触控和亮度循环。 |
 
 ### Arduino
@@ -76,7 +75,7 @@
 
 | 框架 | 版本 | 示例数 |
 | --- | --- | ---: |
-| ESP-IDF | `v6.1.1` | 9 |
+| ESP-IDF | `v6.1.1` | 8 |
 | Arduino-ESP32 | `3.3.11` | 9 |
 
 ## 📚 资料

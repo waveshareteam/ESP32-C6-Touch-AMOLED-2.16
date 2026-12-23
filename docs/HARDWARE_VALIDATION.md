@@ -2,7 +2,7 @@
 
 [English](HARDWARE_VALIDATION.md) | [简体中文](HARDWARE_VALIDATION_ZH.md)
 
-The nine ESP-IDF projects use the [ESP32-C6-Touch-AMOLED-2.16 BSP](https://github.com/waveshareteam/Waveshare-ESP32-components/tree/6dfe9e55d7ebbb6dc0de0176feb063bc9b04c69d/bsp/esp32_c6_touch_amoled_2_16).
+The eight ESP-IDF projects use the [ESP32-C6-Touch-AMOLED-2.16 BSP](https://github.com/waveshareteam/Waveshare-ESP32-components/tree/6dfe9e55d7ebbb6dc0de0176feb063bc9b04c69d/bsp/esp32_c6_touch_amoled_2_16).
 The Arduino sketches use [board_config](../examples/arduino/libraries/board_config/src/) and the audio sketch selects `C6_AMOLED_2_16` in [board_cfg.h](../examples/arduino/examples/07_Audio_Test/src/codec_board/board_cfg.h).
 The [XiaoZhi snapshot](../examples/xiaozhi/main/boards/waveshare/esp32-c6-touch-amoled-2.16/) has its own board implementation. None selects a PCB revision. The standard and -EN sales options differ in battery inclusion.
 

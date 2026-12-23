@@ -53,7 +53,6 @@ To restore the original demo, use the [factory image and instructions](firmware/
 | [05_WIFI_STA](examples/esp-idf/05_WIFI_STA/) | Join a Wi-Fi network and show the assigned IP address. |
 | [06_WIFI_AP](examples/esp-idf/06_WIFI_AP/) | Start a Wi-Fi hotspot and count connected clients. |
 | [07_Audio_Test](examples/esp-idf/07_Audio_Test/) | Record the microphones to SPIFFS, replay the recording and play a bundled PCM clip. |
-| [08_LVGL_V8_Test](examples/esp-idf/08_LVGL_V8_Test/) | Run the LVGL 8 widget demo with touch and a brightness cycle. |
 | [09_LVGL_V9_Test](examples/esp-idf/09_LVGL_V9_Test/) | Run the LVGL 9 widget demo with touch and a brightness cycle. |
 
 ### Arduino
@@ -76,7 +75,7 @@ Use the [bundled Arduino libraries](examples/arduino/libraries/). For recording,
 
 | Framework | Version | Examples |
 | --- | --- | ---: |
-| ESP-IDF | `v6.1.1` | 9 |
+| ESP-IDF | `v6.1.1` | 8 |
 | Arduino-ESP32 | `3.3.11` | 9 |
 
 ## 📚 Resources

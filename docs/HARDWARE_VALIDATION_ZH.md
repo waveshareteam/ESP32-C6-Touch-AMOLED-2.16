@@ -2,7 +2,7 @@
 
 [English](HARDWARE_VALIDATION.md) | [简体中文](HARDWARE_VALIDATION_ZH.md)
 
-9 个 ESP-IDF 工程共用[本型号 BSP](https://github.com/waveshareteam/Waveshare-ESP32-components/tree/6dfe9e55d7ebbb6dc0de0176feb063bc9b04c69d/bsp/esp32_c6_touch_amoled_2_16)。
+8 个 ESP-IDF 工程共用[本型号 BSP](https://github.com/waveshareteam/Waveshare-ESP32-components/tree/6dfe9e55d7ebbb6dc0de0176feb063bc9b04c69d/bsp/esp32_c6_touch_amoled_2_16)。
 Arduino 草图使用 [board_config](../examples/arduino/libraries/board_config/src/)，音频草图在 [board_cfg.h](../examples/arduino/examples/07_Audio_Test/src/codec_board/board_cfg.h) 中选择 `C6_AMOLED_2_16`。
 [小智快照](../examples/xiaozhi/main/boards/waveshare/esp32-c6-touch-amoled-2.16/)有独立板级实现。这些路径均未按 PCB 修订号选板。标准款带电池，-EN 款不带电池。
 
