@@ -1,4 +1,5 @@
 dependencies:
   idf:
     version: "==6.1.1"
-  lvgl/lvgl: ^9.5.0
+  # LV_MEM_SIZE is expressed in bytes in this release.
+  lvgl/lvgl: "9.6.1"
