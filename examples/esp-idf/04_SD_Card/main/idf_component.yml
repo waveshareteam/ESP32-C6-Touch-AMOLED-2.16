@@ -1,7 +1,7 @@
 ## IDF Component Manager Manifest File
 dependencies:
   idf:
-    version: ">=5.5.0"
+    version: "==6.1.1"
   waveshare/esp32_c6_touch_amoled_2_16:
     git: https://github.com/waveshareteam/Waveshare-ESP32-components.git
     path: bsp/esp32_c6_touch_amoled_2_16
