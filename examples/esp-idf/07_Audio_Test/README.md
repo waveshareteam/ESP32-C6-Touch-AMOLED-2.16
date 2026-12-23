@@ -1,0 +1,27 @@
+# 07_Audio_Test · Audio recording and playback
+
+[English](README.md) | [简体中文](README_ZH.md)
+
+## What It Does
+
+Record the microphones to SPIFFS, replay the recording and play a bundled PCM clip.
+
+## Hardware Required
+
+ESP32-C6-Touch-AMOLED-2.16 development board. Use the onboard microphones and a speaker connected to the board.
+
+## How to Run
+
+In this directory, use [the listed ESP-IDF release](../../../README.md).
+
+```bash
+idf.py set-target esp32c6 build flash monitor
+```
+
+## Expected Result
+
+Tap **Recording**, speak, then tap **Play Recording** after recording ends. **Play Music** and **Stop Music** control the built-in clip.
+
+## Troubleshooting
+
+Flash the full project to include `main/pcm/mood.pcm` in the storage image. Make a new recording after each restart before playing it back.
