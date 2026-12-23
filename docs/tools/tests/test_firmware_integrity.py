@@ -10,7 +10,7 @@ from pathlib import Path
 
 
 REPOSITORY = Path(__file__).resolve().parents[3]
-AUDIT_ROOT = REPOSITORY / ".github" / "scripts" / "repository_audit"
+AUDIT_ROOT = REPOSITORY / "docs" / "tools"
 CHECKER = AUDIT_ROOT / "check_firmware_integrity.py"
 sys.path.insert(0, str(AUDIT_ROOT))
 
@@ -21,11 +21,11 @@ class FirmwareIntegrityFixture(unittest.TestCase):
     def setUp(self) -> None:
         self.temporary = tempfile.TemporaryDirectory()
         self.root = Path(self.temporary.name)
-        self.first = "firmware/factory_firmware/01_Fac-v1.0.0.bin"
-        self.second = "firmware/factory_firmware/02_xiaozhi-v2.2.5.bin"
+        self.first = "firmware/01_Fac-v1.0.0.bin"
+        self.second = "firmware/02_xiaozhi-v2.2.5.bin"
         self.write_bytes(self.first, b"factory firmware fixture\n")
         self.write_bytes(self.second, b"xiaozhi firmware fixture\n")
-        self.manifest = self.root / ".github/policy/firmware-integrity.json"
+        self.manifest = self.root / "docs/tools/firmware-integrity.json"
         self.write_manifest()
 
     def tearDown(self) -> None:
@@ -52,7 +52,7 @@ class FirmwareIntegrityFixture(unittest.TestCase):
             json.dumps(
                 {
                     "schema_version": 1,
-                    "root": "firmware/factory_firmware",
+                    "root": "firmware",
                     "artifacts": artifacts,
                 }
             ),
@@ -93,20 +93,20 @@ class FirmwareIntegrityFixture(unittest.TestCase):
             verify_integrity(self.root, self.manifest)
 
     def test_unexpected_bin_fails(self) -> None:
-        self.write_bytes("firmware/factory_firmware/unexpected.bin", b"extra")
+        self.write_bytes("firmware/unexpected.bin", b"extra")
         with self.assertRaises(IntegrityError):
             verify_integrity(self.root, self.manifest)
 
     def test_malformed_duplicate_and_escaping_manifest_fail(self) -> None:
         for manifest in (
             "not json",
-            json.dumps({"schema_version": 1, "root": "firmware/factory_firmware", "artifacts": []}),
+            json.dumps({"schema_version": 1, "root": "firmware", "artifacts": []}),
             self.manifest_with_schema_version(True),
             self.manifest_with_schema_version(1.0),
             json.dumps(
                 {
                     "schema_version": 1,
-                    "root": "firmware/factory_firmware",
+                    "root": "firmware",
                     "artifacts": [
                         {"path": self.first, "size": 1, "sha256": "0" * 64},
                         {"path": self.first, "size": 1, "sha256": "0" * 64},
@@ -116,7 +116,7 @@ class FirmwareIntegrityFixture(unittest.TestCase):
             json.dumps(
                 {
                     "schema_version": 1,
-                    "root": "firmware/factory_firmware",
+                    "root": "firmware",
                     "artifacts": [{"path": "../escape.bin", "size": 1, "sha256": "0" * 64}],
                 }
             ),

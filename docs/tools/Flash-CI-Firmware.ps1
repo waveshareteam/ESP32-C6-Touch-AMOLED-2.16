@@ -8,23 +8,35 @@ param(
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 
-$Repo = 'waveshareteam/ESP32-C6-Touch-AMOLED-2.16'
-$Board = 'ESP32-C6-Touch-AMOLED-2.16'
+$RepoRoot = [System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot '../..'))
+$Product = Get-Content -LiteralPath (Join-Path $RepoRoot '.github/product.json') -Raw | ConvertFrom-Json
+$Board = $Product.product
+$Repo = "waveshareteam/$Board"
 $DefaultStartIndex = 1
-$IdfNames = @('01_AXP2101_Test', '02_I2C_QMI8658', '03_I2C_PCF85063', '04_SD_Card', '05_WIFI_STA', '06_WIFI_AP', '07_Audio_Test', '08_LVGL_V8_Test', '09_LVGL_V9_Test')
-$ArduinoNames = @('01_AXP2101_Test', '02_I2C_QMI8658', '03_I2C_PCF85063', '04_SD_Card', '05_WIFI_STA', '06_WIFI_AP', '07_Audio_Test', '08_LVGL_V8_Test', '09_LVGL_V9_Test')
 $Items = @()
-$index = 1
-foreach ($name in $IdfNames) {
-    foreach ($version in @('v5.5.5', 'v6.0.2')) {
-        $Items += [pscustomobject]@{ Index = $index; Workflow = 'esp-idf-examples.yml'; Artifact = "$name-esp-idf-$version"; Framework = 'esp-idf'; Version = $version; SourceProject = "examples/esp-idf/$name" }
-        $index++
+foreach ($framework in @('esp-idf', 'arduino')) {
+    $idf = $framework -eq 'esp-idf'
+    $root = if ($idf) { 'examples/esp-idf' } else { 'examples/arduino/examples' }
+    $versions = if ($idf) { $Product.esp_idf.versions } else { $Product.arduino.core }
+    foreach ($dir in (Get-ChildItem -Directory -LiteralPath (Join-Path $RepoRoot $root) | Sort-Object Name)) {
+        if ($idf) {
+            if (!(Test-Path (Join-Path $dir.FullName 'CMakeLists.txt')) -or !(Test-Path (Join-Path $dir.FullName 'main') -PathType Container)) { continue }
+        } elseif (!(Get-ChildItem -LiteralPath $dir.FullName -Filter '*.ino' -File)) { continue }
+        $name = $dir.Name
+        foreach ($version in $versions) {
+            $Items += [pscustomobject]@{
+                Index = $Items.Count + 1
+                Workflow = 'build.yml'
+                Artifact = "firmware-$framework-$name-$version"
+                Package = if ($idf) { "$Board-$name-$version" } else { "$Board-$name-arduino-$version" }
+                Framework = $framework
+                Version = $version
+                SourceProject = "$root/$name"
+            }
+        }
     }
 }
-foreach ($name in $ArduinoNames) {
-    $Items += [pscustomobject]@{ Index = $index; Workflow = 'arduino-examples.yml'; Artifact = "$name-arduino-3.3.11"; Framework = 'arduino-esp32'; Version = '3.3.11'; SourceProject = "examples/arduino/$name" }
-    $index++
-}
+if (!$Items.Count) { throw 'No example projects found.' }
 
 function Test-Port([string]$Value) { return $Value -match '^COM\d+$' }
 function Get-NextProgress([int]$CurrentIndex, [int[]]$ConfirmedIndexes, [int]$ItemCount) {
@@ -63,7 +75,7 @@ if ($SelfTest) {
     $absoluteEscape = [System.IO.Path]::GetFullPath((Join-Path ([System.IO.Path]::GetTempPath()) 'escape.bin'))
     $insidePath = Join-Path 'bin' 'app.bin'
     if ((Test-RelativePackagePath $packageRoot $parentEscape) -or (Test-RelativePackagePath $packageRoot $absoluteEscape) -or -not (Test-RelativePackagePath $packageRoot $insidePath)) { throw 'SelfTest relative manifest path validation failed.' }
-    Write-Output 'SELF_TEST_OK startIndex=1 transitions=26 completed=27'
+    Write-Output "SELF_TEST_OK startIndex=1 transitions=$transitions completed=$($Items.Count)"
     return
 }
 if ($ListOnly) {
@@ -76,7 +88,6 @@ function Resolve-DefaultPort {
     if ($ports.Count -eq 1) { return $ports[0] }
     throw 'Unable to identify exactly one ESP32-C6 USB serial port; pass -Port COMx.'
 }
-$RepoRoot = [System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..'))
 $StateRoot = Join-Path $env:LOCALAPPDATA 'Waveshare\ESP32-C6-Touch-AMOLED-2.16\ci-firmware'
 $StatePath = Join-Path $StateRoot 'state-v1.json'
 function Resolve-Executable([string]$Name, [string[]]$Fallbacks) {
@@ -113,11 +124,11 @@ function Expand-SafeZip([string]$ZipPath, [string]$Destination) { Add-Type -Asse
 function Find-PackageDirectory([string]$DownloadDir) { $zips = @(Get-ChildItem -LiteralPath $DownloadDir -Recurse -File -Filter '*.zip'); foreach ($zip in $zips) { $destination = Join-Path $zip.DirectoryName ($zip.BaseName + '-unzipped'); if (Test-Path -LiteralPath $destination) { throw "Refusing to overwrite extraction directory: $destination" }; Expand-SafeZip $zip.FullName $destination }; $manifests = @(Get-ChildItem -LiteralPath $DownloadDir -Recurse -File -Filter 'manifest.json'); if ($manifests.Count -ne 1) { throw 'Expected exactly one manifest.json in the downloaded artifact.' }; return $manifests[0].DirectoryName }
 function Test-PackageManifest([string]$PackageDir, $Item, [string]$FinalSha) {
     $manifestPath = Join-Path $PackageDir 'manifest.json'; if (-not (Test-Path -LiteralPath $manifestPath -PathType Leaf)) { throw 'Package manifest.json is missing.' }; $manifest = Get-Content -LiteralPath $manifestPath -Raw | ConvertFrom-Json
-    if ($manifest.schema_version -ne 1 -or $manifest.board -ne $Board -or $manifest.chip -ne 'esp32c6' -or $manifest.git_sha -ne $FinalSha -or $manifest.framework -ne $Item.Framework -or $manifest.framework_version -ne $Item.Version -or $manifest.source_project -ne $Item.SourceProject -or $manifest.flash.baud -ne 921600 -or @($manifest.files).Count -lt 1) { throw 'Package manifest identity does not match the selected item and local HEAD.' }
-    $plan = @(); $offsets = @{}; foreach ($file in @($manifest.files)) { $relativePath = [string]$file.archive_path; if (-not (Test-RelativePackagePath $PackageDir $relativePath) -or [string]$file.sha256 -notmatch '^[0-9a-fA-F]{64}$' -or [int64]$file.size -le 0 -or [string]$file.offset -notmatch '^0x[0-9a-fA-F]+$') { throw "Manifest file metadata is unsafe: $relativePath" }; $fullPath = Join-Path $PackageDir $relativePath; if (-not (Test-Path -LiteralPath $fullPath -PathType Leaf) -or (Get-FileSha256 $fullPath) -ne [string]$file.sha256 -or [int64](Get-Item -LiteralPath $fullPath).Length -ne [int64]$file.size) { throw "Manifest checksum or size verification failed: $relativePath" }; $offset = [Convert]::ToInt64(([string]$file.offset).Substring(2), 16); if ($offsets.ContainsKey($offset) -or $offset + [int64]$file.size -gt 16MB) { throw "Manifest flash range is unsafe: $relativePath" }; $offsets[$offset] = $true; $plan += [pscustomobject]@{ Offset = $offset; Size = [int64]$file.size; Path = $fullPath } }
+    if ($manifest.name -ne $Item.Package -or $manifest.target -ne 'esp32c6' -or $manifest.git_sha -ne $FinalSha -or $manifest.framework -ne $Item.Framework -or $manifest.framework_version -ne $Item.Version -or $manifest.project -ne $Item.SourceProject -or $manifest.baud -ne '460800' -or @($manifest.files).Count -lt 1) { throw 'Package manifest identity does not match the selected item and local HEAD.' }
+    $plan = @(); $offsets = @{}; foreach ($file in @($manifest.files)) { $relativePath = [string]$file.file; if (-not (Test-RelativePackagePath $PackageDir $relativePath) -or [string]$file.sha256 -notmatch '^[0-9a-fA-F]{64}$' -or [int64]$file.size -le 0 -or [string]$file.offset -notmatch '^0x[0-9a-fA-F]+$') { throw "Manifest file metadata is unsafe: $relativePath" }; $fullPath = Join-Path $PackageDir $relativePath; if (-not (Test-Path -LiteralPath $fullPath -PathType Leaf) -or (Get-FileSha256 $fullPath) -ne [string]$file.sha256 -or [int64](Get-Item -LiteralPath $fullPath).Length -ne [int64]$file.size) { throw "Manifest checksum or size verification failed: $relativePath" }; $offset = [Convert]::ToInt64(([string]$file.offset).Substring(2), 16); if ($offsets.ContainsKey($offset) -or $offset + [int64]$file.size -gt 16MB) { throw "Manifest flash range is unsafe: $relativePath" }; $offsets[$offset] = $true; $plan += [pscustomobject]@{ Offset = $offset; Size = [int64]$file.size; Path = $fullPath } }
     $orderedPlan = @($plan | Sort-Object Offset); for ($i = 1; $i -lt $orderedPlan.Count; ++$i) { if ($orderedPlan[$i - 1].Offset + $orderedPlan[$i - 1].Size -gt $orderedPlan[$i].Offset) { throw 'Package manifest contains overlapping flash ranges.' } }; return $orderedPlan
 }
-function Invoke-CurrentFlash($Item, [string]$SelectedPort, [string]$GhExe, [string]$PythonExe, [string]$FinalSha) { $paths = New-RunPaths; Add-RunLog $paths.LogPath "finalSHA=$FinalSha index=$($Item.Index) artifact=$($Item.Artifact) run=$($Item.Run) port=$SelectedPort"; $downloadOutput = (& $GhExe run download $Item.Run --repo $Repo --name $Item.Artifact --dir $paths.DownloadDir 2>&1 | Out-String); $downloadExit = $LASTEXITCODE; Add-RunLog $paths.LogPath $downloadOutput; if ($downloadExit -ne 0) { throw "Artifact download failed with exit code $downloadExit. Log: $($paths.LogPath)" }; $plan = Test-PackageManifest (Find-PackageDirectory $paths.DownloadDir) $Item $FinalSha; $args = @('-m', 'esptool', '--port', $SelectedPort, '--chip', 'esp32c6', '--baud', '921600', 'write_flash'); foreach ($entry in $plan) { $args += ('0x{0:X}' -f $entry.Offset); $args += $entry.Path }; $flashOutput = (& $PythonExe @args 2>&1 | Out-String); $flashExit = $LASTEXITCODE; Add-RunLog $paths.LogPath $flashOutput; $verified = ($flashExit -eq 0) -and $flashOutput.Contains('Hash of data verified'); return [pscustomobject]@{ Success = $verified; Output = $flashOutput; LogPath = $paths.LogPath; Detail = if ($verified) { 'Flash completed and Hash of data verified was found.' } else { 'Flash did not meet the required exit-code and hash-verification condition.' } } }
+function Invoke-CurrentFlash($Item, [string]$SelectedPort, [string]$GhExe, [string]$PythonExe, [string]$FinalSha) { $paths = New-RunPaths; Add-RunLog $paths.LogPath "finalSHA=$FinalSha index=$($Item.Index) artifact=$($Item.Artifact) run=$($Item.Run) port=$SelectedPort"; $downloadOutput = (& $GhExe run download $Item.Run --repo $Repo --name $Item.Artifact --dir $paths.DownloadDir 2>&1 | Out-String); $downloadExit = $LASTEXITCODE; Add-RunLog $paths.LogPath $downloadOutput; if ($downloadExit -ne 0) { throw "Artifact download failed with exit code $downloadExit. Log: $($paths.LogPath)" }; $plan = Test-PackageManifest (Find-PackageDirectory $paths.DownloadDir) $Item $FinalSha; $args = @('-m', 'esptool', '--port', $SelectedPort, '--chip', 'esp32c6', '--baud', '460800', 'write_flash'); foreach ($entry in $plan) { $args += ('0x{0:X}' -f $entry.Offset); $args += $entry.Path }; $flashOutput = (& $PythonExe @args 2>&1 | Out-String); $flashExit = $LASTEXITCODE; Add-RunLog $paths.LogPath $flashOutput; $verified = ($flashExit -eq 0) -and $flashOutput.Contains('Hash of data verified'); return [pscustomobject]@{ Success = $verified; Output = $flashOutput; LogPath = $paths.LogPath; Detail = if ($verified) { 'Flash completed and Hash of data verified was found.' } else { 'Flash did not meet the required exit-code and hash-verification condition.' } } }
 
 $GitExe = Resolve-Git; $FinalSha = Resolve-FinalSha $GitExe; Assert-CleanWorktree $GitExe; $Branch = Resolve-CurrentBranch $GitExe; $GhExe = Resolve-Gh; Assert-ReadyPullRequest $GhExe $Branch $FinalSha; $PythonExe = Resolve-PythonWithEsptool
 if ([string]::IsNullOrWhiteSpace($Port)) { $Port = Resolve-DefaultPort }; $Port = $Port.Trim().ToUpperInvariant(); if (-not (Test-Port $Port)) { throw 'Port must be COM followed by digits, for example COMx.' }; Resolve-ArtifactRuns $GhExe $FinalSha
