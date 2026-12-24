@@ -9,7 +9,7 @@
 | XPowersLib | `examples/arduino/libraries/XPowersLib` | 0.3.3，Lewis He | `examples/arduino/libraries/XPowersLib/LICENSE` |
 | LVGL | `examples/arduino/libraries/lvgl8` | 8.4.0 | `examples/arduino/libraries/lvgl8/LICENCE.txt` |
 | LVGL | `examples/arduino/libraries/lvgl` | 9.3.0 | `examples/arduino/libraries/lvgl/LICENCE.txt` |
-| XiaoZhi | `examples/xiaozhi` | 标记为 2.2.5 的仓库快照 | `examples/xiaozhi/LICENSE` |
+| 历史小智固件 | `firmware/` | 许可声明 | [MIT](licenses/XiaoZhi-MIT.txt)、[gifdec](licenses/gifdec.txt) |
 | ESP Codec Device 快照 | 音频示例 | 嵌入源码 | 嵌入源码旁的许可证文件 |
 
 托管的 ESP-IDF 依赖由各工程的 `idf_component.yml` 解析；精确版本和许可证请以

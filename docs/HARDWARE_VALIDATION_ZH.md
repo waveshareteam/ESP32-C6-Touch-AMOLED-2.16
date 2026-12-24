@@ -4,7 +4,7 @@
 
 8 个 ESP-IDF 工程共用[本型号 BSP](https://github.com/waveshareteam/Waveshare-ESP32-components/tree/6dfe9e55d7ebbb6dc0de0176feb063bc9b04c69d/bsp/esp32_c6_touch_amoled_2_16)。
 Arduino 草图使用 [board_config](../examples/arduino/libraries/board_config/src/)，音频草图在 [board_cfg.h](../examples/arduino/examples/07_Audio_Test/src/codec_board/board_cfg.h) 中选择 `C6_AMOLED_2_16`。
-[小智快照](../examples/xiaozhi/main/boards/waveshare/esp32-c6-touch-amoled-2.16/)有独立板级实现。这些路径均未按 PCB 修订号选板。标准款带电池，-EN 款不带电池。
+两套示例均未按 PCB 修订号选板。标准款带电池，-EN 款不带电池。
 
 | 接口 | 软件配置 |
 | --- | --- |
@@ -17,7 +17,7 @@ Arduino 草图使用 [board_config](../examples/arduino/libraries/board_config/s
 ## 上板核对项
 
 - [原理图](../hardware/schematic/ESP32-C6-Touch-AMOLED-2.16-Schematic.pdf)引脚表把 LCD 复位标在 GPIO10，图中 R16 又将 LCD_RESET 接到 ALDO3。两套示例均控制 ALDO3。ESP-IDF 先关再开，每步等待 100 ms，Arduino 在此之前还会先开启 100 ms。
-- 电源表标注 ALDO3 为 3.0 V，ALDO4 为 1.8 V。两套示例均将 ALDO3 设为 3.3 V。ESP-IDF 将 ALDO4 设为 1.8 V，Arduino 和小智快照则设为 3.3 V。变更前需核对实板用料并测量电压。
+- ESP-IDF 将 ALDO4 设为 1.8 V，Arduino 将其设为 3.3 V。
 - [商品文档](https://docs.waveshare.net/ESP32-C6-Touch-AMOLED-2.16/)列出 CO5300 和 CST9220。软件使用 SH8601 和 CST9217 驱动，驱动名无法单独证明实装芯片型号。
 
 上板验证供电、复位、触控方向、音频、存储和 Wi-Fi 时，请记录 PCB 修订号及所用镜像。

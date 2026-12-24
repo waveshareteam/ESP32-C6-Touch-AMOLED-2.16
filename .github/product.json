@@ -19,7 +19,6 @@
         {
           "category": "embedded_upstream",
           "patterns": [
-            "examples/xiaozhi/**",
             "examples/arduino/examples/07_Audio_Test/src/codec_board/**",
             "examples/arduino/examples/07_Audio_Test/src/esp_codec_dev/**"
           ]

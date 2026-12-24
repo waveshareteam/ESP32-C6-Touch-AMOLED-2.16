@@ -10,7 +10,7 @@ licenses remain authoritative within their respective directories.
 | XPowersLib | `examples/arduino/libraries/XPowersLib` | 0.3.3, Lewis He | `examples/arduino/libraries/XPowersLib/LICENSE` |
 | LVGL | `examples/arduino/libraries/lvgl8` | 8.4.0 | `examples/arduino/libraries/lvgl8/LICENCE.txt` |
 | LVGL | `examples/arduino/libraries/lvgl` | 9.3.0 | `examples/arduino/libraries/lvgl/LICENCE.txt` |
-| XiaoZhi | `examples/xiaozhi` | Repository snapshot labeled 2.2.5 | `examples/xiaozhi/LICENSE` |
+| Historical XiaoZhi firmware | `firmware/` | Retained notices | [MIT](licenses/XiaoZhi-MIT.txt), [gifdec](licenses/gifdec.txt) |
 | ESP Codec Device snapshot | Audio examples | Bundled source | License files beside the bundled source |
 
 Managed ESP-IDF dependencies are resolved from each project's
