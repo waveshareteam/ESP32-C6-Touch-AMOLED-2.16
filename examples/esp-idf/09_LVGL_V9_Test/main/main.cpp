@@ -2,7 +2,8 @@
 #include "freertos/task.h"
 #include "esp_log.h"
 
-#include "bsp/esp-bsp.h"
+#include "esp_lv_adapter.h"
+#include "example_display.h"
 #include "lv_demos.h"
 #include "lvgl.h"
 
@@ -12,9 +13,9 @@ void brightness_task(void *)
 {
     uint8_t brightness = 100;
     while (true) {
-        if (bsp_display_lock(500)) {
-            const esp_err_t err = bsp_display_brightness_set(brightness);
-            bsp_display_unlock();
+        if (esp_lv_adapter_lock(500) == ESP_OK) {
+            const esp_err_t err = example_display_set_brightness(brightness);
+            esp_lv_adapter_unlock();
             if (err != ESP_OK) {
                 ESP_LOGW("brightness", "Brightness update failed: %s", esp_err_to_name(err));
             }
@@ -28,16 +29,16 @@ void brightness_task(void *)
 
 extern "C" void app_main(void)
 {
-    if (bsp_display_start() == nullptr) {
-        ESP_LOGE("main", "Managed BSP display initialization failed");
+    if (example_display_start() != ESP_OK) {
+        ESP_LOGE("main", "Display initialization failed");
         return;
     }
-    if (!bsp_display_lock(0)) {
-        ESP_LOGE("main", "Managed BSP display lock failed");
+    if (esp_lv_adapter_lock(-1) != ESP_OK) {
+        ESP_LOGE("main", "Managed LVGL lock failed");
         return;
     }
     lv_demo_widgets();
-    bsp_display_unlock();
+    esp_lv_adapter_unlock();
     xTaskCreatePinnedToCore(brightness_task, "brightness", 3 * 1024,
                             nullptr, 3, nullptr, 0);
 }

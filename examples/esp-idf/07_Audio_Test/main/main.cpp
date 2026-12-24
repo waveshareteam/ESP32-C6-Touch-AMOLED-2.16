@@ -1,6 +1,7 @@
 #include <stdio.h>
 #include <stdint.h>
 #include <stdlib.h>
+#include <string>
 
 #include "freertos/FreeRTOS.h"
 #include "freertos/event_groups.h"
@@ -9,7 +10,11 @@
 #include "esp_heap_caps.h"
 #include "esp_log.h"
 
-#include "bsp/esp-bsp.h"
+#include "esp_board_device.h"
+#include "esp_lv_adapter.h"
+#include "example_display.h"
+#include "dev_audio_codec.h"
+#include "dev_fs_spiffs.h"
 #include "gui_guider.h"
 #include "lvgl.h"
 
@@ -25,25 +30,51 @@ esp_codec_dev_handle_t s_speaker = nullptr;
 esp_codec_dev_handle_t s_microphone = nullptr;
 EventGroupHandle_t s_audio_events = nullptr;
 bool s_music_enabled = false;
+std::string recording_path;
+std::string music_path;
 
 void update_status_label(const char *text)
 {
-    if (bsp_display_lock(500)) {
+    if (esp_lv_adapter_lock(500) == ESP_OK) {
         lv_label_set_text(s_ui.screen_label_1, text);
-        bsp_display_unlock();
+        esp_lv_adapter_unlock();
     } else {
         ESP_LOGW(APP_NAME, "Display lock unavailable while setting status: %s", text);
     }
 }
 
+void mount_audio_storage()
+{
+    void *config = nullptr;
+    ESP_ERROR_CHECK(esp_board_device_get_config("fs_spiffs", &config));
+    auto storage = *static_cast<const dev_fs_spiffs_config_t *>(config);
+    // Only this example formats its recording partition if mounting fails.
+    storage.format_if_mount_failed = true;
+    ESP_ERROR_CHECK(esp_board_device_override_config("fs_spiffs", &storage, sizeof(storage)));
+    ESP_ERROR_CHECK(esp_board_device_init("fs_spiffs"));
+    recording_path = std::string(storage.base_path) + "/rec.raw";
+    music_path = std::string(storage.base_path) + "/mood.pcm";
+}
+
+esp_codec_dev_handle_t init_codec(const char *name)
+{
+    void *device = nullptr;
+    ESP_ERROR_CHECK(esp_board_device_init(name));
+    ESP_ERROR_CHECK(esp_board_device_get_handle(name, &device));
+    return static_cast<dev_audio_codec_handles_t *>(device)->codec_dev;
+}
+
 void audio_devices_init()
 {
-    s_speaker = bsp_audio_codec_speaker_init();
-    s_microphone = bsp_audio_codec_microphone_init();
-    if (s_speaker == nullptr || s_microphone == nullptr) {
-        ESP_LOGE(APP_NAME, "Managed BSP audio codec initialization failed");
-        abort();
-    }
+    // Retain the original volume calibration without assigning a PA GPIO.
+    void *config = nullptr;
+    ESP_ERROR_CHECK(esp_board_device_get_config("audio_dac", &config));
+    auto dac = *static_cast<const dev_audio_codec_config_t *>(config);
+    dac.codec_pa_cfg.hw_gain.pa_voltage = 5.0f;
+    dac.codec_pa_cfg.hw_gain.codec_dac_voltage = 3.3f;
+    ESP_ERROR_CHECK(esp_board_device_override_config("audio_dac", &dac, sizeof(dac)));
+    s_speaker = init_codec("audio_dac");
+    s_microphone = init_codec("audio_adc");
 
     esp_codec_dev_sample_info_t sample_info = {};
     sample_info.sample_rate = 16000;
@@ -63,7 +94,7 @@ void audio_devices_init()
 
 void record_to_spiffs(uint8_t *buffer, size_t max_size)
 {
-    FILE *file = fopen(BSP_SPIFFS_MOUNT_POINT "/rec.raw", "wb");
+    FILE *file = fopen(recording_path.c_str(), "wb");
     if (file == nullptr) {
         ESP_LOGE(APP_NAME, "Failed to open recording file");
         return;
@@ -86,7 +117,7 @@ void record_to_spiffs(uint8_t *buffer, size_t max_size)
 
 void play_recording(uint8_t *buffer)
 {
-    FILE *file = fopen(BSP_SPIFFS_MOUNT_POINT "/rec.raw", "rb");
+    FILE *file = fopen(recording_path.c_str(), "rb");
     if (file == nullptr) {
         ESP_LOGE(APP_NAME, "Failed to open recording for playback");
         return;
@@ -150,7 +181,7 @@ void audio_test_task(void *)
             update_status_label("Playback finished");
         } else if ((event & 0x100) != 0) {
             update_status_label("Playing music...");
-            (void)play_pcm(s_audio_buffer, BSP_SPIFFS_MOUNT_POINT "/mood.pcm");
+            (void)play_pcm(s_audio_buffer, music_path.c_str());
             update_status_label("Playback finished");
         }
         xEventGroupClearBits(s_audio_events, 0x40 | 0x80 | 0x100);
@@ -192,15 +223,15 @@ extern "C" void app_main(void)
         return;
     }
 
-    ESP_ERROR_CHECK(bsp_spiffs_mount());
-    if (bsp_display_start() == nullptr) {
-        ESP_LOGE(APP_NAME, "Managed BSP display initialization failed");
+    mount_audio_storage();
+    if (example_display_start() != ESP_OK) {
+        ESP_LOGE(APP_NAME, "Display initialization failed");
         return;
     }
     audio_devices_init();
 
-    if (!bsp_display_lock(0)) {
-        ESP_LOGE(APP_NAME, "Managed BSP display lock failed");
+    if (esp_lv_adapter_lock(-1) != ESP_OK) {
+        ESP_LOGE(APP_NAME, "Managed LVGL lock failed");
         return;
     }
     setup_ui(&s_ui);
@@ -212,7 +243,7 @@ extern "C" void app_main(void)
                         reinterpret_cast<void *>(6));
     lv_obj_add_event_cb(s_ui.screen_btn_7, audio_button_callback, LV_EVENT_ALL,
                         reinterpret_cast<void *>(7));
-    bsp_display_unlock();
+    esp_lv_adapter_unlock();
 
     xTaskCreatePinnedToCore(audio_test_task, "audio_test", 3 * 1024,
                             nullptr, 3, nullptr, 0);

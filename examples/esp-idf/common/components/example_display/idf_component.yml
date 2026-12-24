@@ -1,0 +1,10 @@
+dependencies:
+  espressif/esp_board_manager:
+    version: "0.7.6"
+    public: true
+  espressif/esp_lvgl_adapter:
+    version: "0.6.4"
+    public: true
+  lvgl/lvgl:
+    version: "9.6.1"
+    public: true

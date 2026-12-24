@@ -13,6 +13,9 @@
     "core": "3.3.11",
     "fqbn": "esp32:esp32:esp32c6:CDCOnBoot=cdc,PartitionScheme=app3M_fat9M_16MB,CPUFreq=160,FlashMode=qio,FlashFreq=80,FlashSize=16M,UploadSpeed=921600,DebugLevel=none,EraseFlash=none,JTAGAdapter=builtin,ZigbeeMode=default"
   },
+  "board_manager": {
+    "board": "esp32_c6_touch_amoled_2_16"
+  },
   "overrides": {
     "markdown_audit": {
       "classification_rules": [
