@@ -1,44 +1,18 @@
-# Hardware validation
+# Board configuration
 
-[简体中文](HARDWARE_VALIDATION_ZH.md)
+[English](HARDWARE_VALIDATION.md) | [简体中文](HARDWARE_VALIDATION_ZH.md)
 
-The repository does not contain a product-level schematic, PCB source, or board
-revision record. An [official schematic](https://files.waveshare.com/wiki/ESP32-C6-Touch-AMOLED-2.16/ESP32-C6-Touch-AMOLED-2.16-Schematic.pdf)
-is available externally, but this repository audit did not re-derive or change
-hardware mappings from it. Existing pin assignments and peripheral
-initialization sequences remain preserved.
+Select `esp32_c6_touch_amoled_2_16` for all eight ESP-IDF projects. The standard and -EN options differ in battery inclusion. Neither uses a separate PCB revision selector.
 
-## What CI can establish
+[Waveshare Boards 0.4.1](https://github.com/waveshareteam/waveshare_boards/tree/v0.4.1/boards/esp32_c6_touch_amoled_2_16) supplies the device definitions and startup callbacks. Each project starts the devices it needs by name.
 
-CI compilation can establish:
+| Projects | Device use |
+| --- | --- |
+| All | The SH8601 and CST9217 share a 480 × 480 LVGL interface. Display reset uses AXP2101 ALDO3. Touch uses active-low reset and interrupt, swapped axes and mirrored Y. |
+| 01–03 | Read AXP2101 status, sample the QMI8658, or set and read the PCF85063A on the shared I²C bus. |
+| 04 | The microSD slot shares SPI2 with the display. A mount failure leaves the card intact. |
+| 05–06 | Wi-Fi can start even when the status screen is unavailable. |
+| 07 | Mount the SPIFFS partition named `storage` before starting the screen and audio codecs. This example formats the partition on mount failure. The ES8311 and ES7210 use 7-bit addresses 0x18 and 0x40. ALDO2 controls the speaker amplifier. |
+| 09 | Cycle brightness with the board package’s AMOLED helper. |
 
-- dependency resolution;
-- header and API compatibility for the tested matrix;
-- ESP32-C6 target and partition configuration;
-- link success;
-- creation of a complete example flash bundle.
-
-## What CI cannot establish
-
-CI compilation cannot establish:
-
-- that GPIO, I2C, SPI, I2S, MIPI/DBI, or interrupt pins match a specific PCB
-  revision;
-- display orientation, color order, timing, or brightness;
-- touch transform and gesture behavior;
-- microphone/speaker routing and analog performance;
-- charging, battery measurement, or sleep-current behavior;
-- RF, storage, thermal, or power integrity;
-- the suitability of a preserved factory or XiaoZhi recovery binary.
-
-The example configuration proves 16 MB flash selection. It does not configure
-or validate PSRAM, and examples that expose a choice explicitly use the
-without-PSRAM path.
-
-## Release evidence
-
-Before a release, validate every affected surface on hardware and record the
-board revision, example or firmware, artifact commit, observed result, and any
-measurement equipment used. If pins or peripheral timing change, cite the exact
-schematic revision and relevant page or net. Mark untested surfaces explicitly;
-do not turn a source-level comparison into a hardware-parity claim.
+Arduino uses its own [board library](../examples/arduino/libraries/board_config/src/). ESP-IDF sets ALDO4 to 1.8 V and Arduino sets it to 3.3 V. Keep each framework’s configuration separate.

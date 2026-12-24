@@ -1,15 +1,20 @@
-# 固件
+# 历史固件
 
-[English](README.md)
+[English](README.md) | [简体中文](README_ZH.md)
 
-| 路径 | 用途 |
+两份原始合并镜像均从 `0x0` 写入。请先备份数据，整片擦除会清空设备上的内容。
+
+| 文件 | 用途 |
 | --- | --- |
-| `xiaozhi/` | 标记为 2.2.5 的保留上游 XiaoZhi 源码快照 |
-| `factory_firmware/` | 产品仓库随附的不可变预编译恢复镜像 |
+| [ESP32-C6-Touch-AMOLED-2.16_Factory_v1.0.0.bin](ESP32-C6-Touch-AMOLED-2.16_Factory_v1.0.0.bin) | 恢复出厂演示，包含 `01_Fac` 和小智 2.2.4。原名 `01_Fac-v1.0.0.bin`。 |
+| [ESP32-C6-Touch-AMOLED-2.16_XiaoZhi_v2.2.5.bin](ESP32-C6-Touch-AMOLED-2.16_XiaoZhi_v2.2.5.bin) | 小智 2.2.5。原名 `02_xiaozhi-v2.2.5.bin`。 |
 
-两个路径来源不同，并按原样保留。仓库默认 CI 不会修改、编译、打包或验证它们。
-其中的文件不能与生成的示例产物互换。
+文件大小与 SHA-256 见[校验清单](../docs/tools/firmware-integrity.json)。仓库暂未包含出厂演示源码。
 
-校验和和来源规则见[固件产物](../docs/FIRMWARE_ZH.md)，不可变清单见
-[出厂与恢复固件](factory_firmware/README_ZH.md)，恢复刷写说明见
-[官方产品文档](https://docs.waveshare.com/ESP32-C6-Touch-AMOLED-2.16)。
+在本目录运行以下命令恢复出厂演示，将 `<PORT>` 替换为设备端口。
+
+```bash
+python -m pip install esptool
+python -m esptool --chip esp32c6 --port <PORT> erase-flash
+python -m esptool --chip esp32c6 --port <PORT> write-flash 0x0 ESP32-C6-Touch-AMOLED-2.16_Factory_v1.0.0.bin
+```

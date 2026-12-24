@@ -5,7 +5,8 @@
 #include "esp_log.h"
 #include "lvgl.h"
 
-#include "bsp/esp-bsp.h"
+#include "esp_lv_adapter.h"
+#include "example_display.h"
 #include "status_ui.h"
 
 namespace {
@@ -78,7 +79,7 @@ void create_page()
     lv_obj_set_style_radius(card, 16, 0);
     lv_obj_set_style_bg_color(card, lv_color_hex(0x1F2937), 0);
     lv_obj_set_style_border_width(card, 0, 0);
-    lv_obj_clear_flag(card, LV_OBJ_FLAG_SCROLLABLE);
+    lv_obj_set_scrollable(card, false);
 
     for (size_t i = 0; i < STATUS_UI_LINE_COUNT; ++i) {
         s_ui.lines[i] = lv_label_create(card);
@@ -108,25 +109,25 @@ void apply_snapshot(const status_ui_snapshot_t &snapshot)
 
 void status_ui_task(void *)
 {
-    if (!bsp_display_lock(0)) {
-        ESP_LOGE(kTag, "Failed to acquire BSP display lock for page creation");
+    if (esp_lv_adapter_lock(-1) != ESP_OK) {
+        ESP_LOGE(kTag, "Failed to acquire LVGL lock for page creation");
         vTaskDelete(nullptr);
         return;
     }
     create_page();
-    bsp_display_unlock();
+    esp_lv_adapter_unlock();
 
     status_ui_snapshot_t snapshot;
     while (true) {
         if (xQueueReceive(s_ui.queue, &snapshot, portMAX_DELAY) != pdTRUE) {
             continue;
         }
-        if (!bsp_display_lock(250)) {
-            ESP_LOGW(kTag, "BSP display lock unavailable");
+        if (esp_lv_adapter_lock(250) != ESP_OK) {
+            ESP_LOGW(kTag, "LVGL lock unavailable");
             continue;
         }
         apply_snapshot(snapshot);
-        bsp_display_unlock();
+        esp_lv_adapter_unlock();
     }
 }
 
@@ -144,8 +145,8 @@ extern "C" esp_err_t status_ui_init(void)
         return ESP_ERR_NO_MEM;
     }
 
-    if (bsp_display_start() == nullptr) {
-        ESP_LOGE(kTag, "Managed BSP display initialization failed");
+    if (example_display_start() != ESP_OK) {
+        ESP_LOGE(kTag, "Display initialization failed");
         vQueueDelete(s_ui.queue);
         s_ui.queue = nullptr;
         return ESP_FAIL;
@@ -158,7 +159,7 @@ extern "C" esp_err_t status_ui_init(void)
         return ESP_ERR_NO_MEM;
     }
     s_ui.initialized = true;
-    ESP_LOGI(kTag, "Status UI initialized through the managed BSP");
+    ESP_LOGI(kTag, "Status UI initialized through Board Manager");
     return ESP_OK;
 }
 

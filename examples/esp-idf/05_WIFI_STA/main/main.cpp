@@ -7,7 +7,7 @@
 #include <esp_wifi.h>
 #include <nvs_flash.h>
 
-#include "bsp/esp-bsp.h"
+#include "esp_board_device.h"
 #include "status_ui.h"
 
 #define APP_NAME "WIFI STA & AP"
@@ -97,7 +97,7 @@ void fac_wifi_mode_init(bool sta_mode) {
 }
 
 extern "C" void app_main(void) {
-    ESP_ERROR_CHECK(bsp_pmu_init());
+    ESP_ERROR_CHECK(esp_board_device_init("axp2101_power_manager"));
     const esp_err_t ui_err = status_ui_init();
     if (ui_err != ESP_OK) {
         ESP_LOGE("main", "Status UI unavailable: %s", esp_err_to_name(ui_err));

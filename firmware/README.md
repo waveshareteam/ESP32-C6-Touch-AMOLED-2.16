@@ -1,18 +1,20 @@
-# Firmware
+# Historical firmware
 
-[简体中文](README_ZH.md)
+[English](README.md) | [简体中文](README_ZH.md)
 
-| Path | Purpose |
+Both original merged images start at `0x0`. Back up your data before erasing the device.
+
+| File | Purpose |
 | --- | --- |
-| `xiaozhi/` | Preserved upstream XiaoZhi source snapshot labeled 2.2.5 |
-| `factory_firmware/` | Immutable prebuilt recovery images supplied with the product repository |
+| [ESP32-C6-Touch-AMOLED-2.16_Factory_v1.0.0.bin](ESP32-C6-Touch-AMOLED-2.16_Factory_v1.0.0.bin) | Restores the factory demo with `01_Fac` and XiaoZhi 2.2.4. Originally `01_Fac-v1.0.0.bin`. |
+| [ESP32-C6-Touch-AMOLED-2.16_XiaoZhi_v2.2.5.bin](ESP32-C6-Touch-AMOLED-2.16_XiaoZhi_v2.2.5.bin) | XiaoZhi 2.2.5. Originally `02_xiaozhi-v2.2.5.bin`. |
 
-The two paths have different provenance and are retained as supplied. They are
-not modified, compiled, packaged, or validated by this repository's default CI.
-Files under them are not interchangeable with generated example artifacts.
+See the [integrity manifest](../docs/tools/firmware-integrity.json) for sizes and SHA-256 digests. The factory demo source is absent.
 
-See [Firmware artifacts](../docs/FIRMWARE.md) for checksums and provenance rules,
-[Factory and recovery firmware](factory_firmware/README.md) for the immutable
-inventory, and the
-[official product documentation](https://docs.waveshare.com/ESP32-C6-Touch-AMOLED-2.16)
-for recovery flashing instructions.
+To restore the factory demo, run these commands here after replacing `<PORT>` with your device port.
+
+```bash
+python -m pip install esptool
+python -m esptool --chip esp32c6 --port <PORT> erase-flash
+python -m esptool --chip esp32c6 --port <PORT> write-flash 0x0 ESP32-C6-Touch-AMOLED-2.16_Factory_v1.0.0.bin
+```

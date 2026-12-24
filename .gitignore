@@ -1,21 +1,29 @@
-# ESP-IDF
-build/
-sdkconfig
-sdkconfig.old
-managed_components/
-dependencies.lock
+**/.vscode
+**/.idea
+**/build
+**/managed_components
+**/components/gen_bmgr_codes/
+**/dependencies.lock
+**/sdkconfig
+**/sdkconfig.old
+**/__pycache__/
+release-artifacts/
+release-downloads/
+release-dist/
 
-# Arduino and CI
+# Local AI coding agent state
+.claude/
+.cursor/
+.codex/
+.gemini/
+.windsurf/
+.continue/
+.roo/
+.cline/
+.aider*
+
 .ci-build/
 .ci-output/
-release-artifacts/
-
-# Editors and operating systems
-.vscode/
-.idea/
 .DS_Store
 Thumbs.db
-
-# Python
-__pycache__/
 *.py[cod]

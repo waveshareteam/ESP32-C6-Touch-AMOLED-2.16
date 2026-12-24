@@ -1,9 +1,7 @@
 ## IDF Component Manager Manifest File
 dependencies:
   idf:
-    version: ">=5.5.0"
-  lvgl/lvgl: ^9.5.0
-  waveshare/esp32_c6_touch_amoled_2_16:
-    git: https://github.com/waveshareteam/Waveshare-ESP32-components.git
-    path: bsp/esp32_c6_touch_amoled_2_16
-    version: "6dfe9e55d7ebbb6dc0de0176feb063bc9b04c69d"
+    version: "==6.1.1"
+  # LV_MEM_SIZE is expressed in bytes in this release.
+  lvgl/lvgl: "9.6.1"
+  waveshare/waveshare_boards: "==0.4.1"

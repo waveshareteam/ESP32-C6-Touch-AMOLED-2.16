@@ -1,39 +1,18 @@
-# 硬件验证
+# 板级配置
 
-[English](HARDWARE_VALIDATION.md)
+[English](HARDWARE_VALIDATION.md) | [简体中文](HARDWARE_VALIDATION_ZH.md)
 
-仓库内没有产品级原理图、PCB 源文件或开发板修订记录。外部提供了
-[官方原理图](https://files.waveshare.com/wiki/ESP32-C6-Touch-AMOLED-2.16/ESP32-C6-Touch-AMOLED-2.16-Schematic.pdf)，
-但本次仓库审计没有依据该图重新推导或修改硬件映射，现有引脚分配和外设初始化
-序列均保持不变。
+全部 8 个 ESP-IDF 工程都选择 `esp32_c6_touch_amoled_2_16`。标准款带电池，-EN 款不带电池。两者均无独立的 PCB 修订号选项。
 
-## CI 能证明什么
+[Waveshare Boards 0.4.1](https://github.com/waveshareteam/waveshare_boards/tree/v0.4.1/boards/esp32_c6_touch_amoled_2_16) 提供设备定义和启动回调。各工程按名称初始化所需设备。
 
-CI 编译可以证明：
+| 工程 | 设备用法 |
+| --- | --- |
+| 全部 | SH8601 和 CST9217 用于 480 × 480 的 LVGL 触控界面。显示通过 AXP2101 的 ALDO3 复位。触控复位和中断均为低有效，交换 XY 并镜像 Y。 |
+| 01–03 | 共用 I²C 总线，分别读取 AXP2101 状态、采样 QMI8658、设置并读取 PCF85063A 时钟。 |
+| 04 | microSD 与显示共用 SPI2，挂载失败不会格式化卡。 |
+| 05–06 | 状态界面不可用时仍可启动 Wi-Fi。 |
+| 07 | 先挂载名为 `storage` 的 SPIFFS 分区，再启动显示和音频。挂载失败会格式化该分区。ES8311 和 ES7210 的 7 位地址分别为 0x18 和 0x40，ALDO2 控制功放。 |
+| 09 | 通过板包的 AMOLED 亮度接口循环调光。 |
 
-- 依赖能够解析；
-- 被测矩阵中的头文件和 API 兼容；
-- ESP32-C6 目标及分区配置有效；
-- 链接成功；
-- 能生成完整的示例烧录包。
-
-## CI 不能证明什么
-
-CI 编译不能证明：
-
-- GPIO、I2C、SPI、I2S、MIPI/DBI 或中断引脚与特定 PCB 修订版一致；
-- 显示方向、颜色顺序、时序或亮度正确；
-- 触控变换和手势行为正确；
-- 麦克风/扬声器路由和模拟性能正确；
-- 充电、电池测量或休眠电流正确；
-- 射频、存储、散热或电源完整性正确；
-- 保留的出厂或 XiaoZhi 恢复镜像适用于具体硬件。
-
-示例配置能证明选择了 16 MB Flash，但没有配置或验证 PSRAM；明确提供选择的示例
-使用无 PSRAM 路径。
-
-## 发布证据
-
-发布前，应在硬件上验证每个受影响面，并记录开发板修订版、示例或固件、产物提交、
-观察结果和使用的测量设备。修改引脚或外设时序时，应引用精确的原理图修订版及相关
-页码或网络。必须明确标记未测试部分，不得把源码层面对比表述为硬件一致性结论。
+Arduino 继续使用独立的[板级库](../examples/arduino/libraries/board_config/src/)。ESP-IDF 将 ALDO4 设为 1.8 V，Arduino 设为 3.3 V，请分别沿用各框架的配置。

@@ -4,13 +4,12 @@
 #include "freertos/task.h"
 #include "esp_log.h"
 
-#include "bsp/esp-bsp.h"
+#include "esp_board_device.h"
 #include "pcf85063a.h"
 #include "status_ui.h"
 
 namespace {
 
-pcf85063a_dev_t s_rtc;
 char s_log_buffer[40] = {};
 
 void publish_rtc_status(status_ui_level_t level, const pcf85063a_datetime_t *datetime)
@@ -31,11 +30,12 @@ void publish_rtc_status(status_ui_level_t level, const pcf85063a_datetime_t *dat
     (void)status_ui_publish(&ui);
 }
 
-void pcf85063_task(void *)
+void pcf85063_task(void *handle)
 {
+    auto *device = static_cast<pcf85063a_dev_t *>(handle);
     while (true) {
         pcf85063a_datetime_t datetime = {};
-        const esp_err_t ret = pcf85063a_get_time_date(&s_rtc, &datetime);
+        const esp_err_t ret = pcf85063a_get_time_date(device, &datetime);
         if (ret == ESP_OK) {
             snprintf(s_log_buffer, sizeof(s_log_buffer), "%04d/%02d/%02d %02d:%02d:%02d",
                      datetime.year, datetime.month, datetime.day,
@@ -54,17 +54,14 @@ void pcf85063_task(void *)
 
 extern "C" void app_main(void)
 {
-    ESP_ERROR_CHECK(bsp_pmu_init());
+    ESP_ERROR_CHECK(esp_board_device_init("axp2101_power_manager"));
     ESP_ERROR_CHECK(status_ui_init());
 
-    i2c_master_bus_handle_t i2c = bsp_i2c_get_handle();
-    if (i2c == nullptr) {
-        ESP_LOGE("pcf85063", "Managed BSP I2C bus is unavailable");
-        publish_rtc_status(STATUS_UI_LEVEL_ERROR, nullptr);
-        return;
+    void *handle = nullptr;
+    esp_err_t ret = esp_board_device_init("rtc_pcf85063a");
+    if (ret == ESP_OK) {
+        ret = esp_board_device_get_handle("rtc_pcf85063a", &handle);
     }
-
-    esp_err_t ret = pcf85063a_init(&s_rtc, i2c, BSP_RTC_I2C_ADDRESS);
     if (ret != ESP_OK) {
         ESP_LOGE("pcf85063", "Failed to initialize PCF85063 (error: %d)", ret);
         publish_rtc_status(STATUS_UI_LEVEL_ERROR, nullptr);
@@ -76,6 +73,6 @@ extern "C" void app_main(void)
     datetime.month = 1;
     datetime.day = 1;
     datetime.hour = 8;
-    ESP_ERROR_CHECK(pcf85063a_set_time_date(&s_rtc, datetime));
-    xTaskCreatePinnedToCore(pcf85063_task, "pcf85063", 3 * 1024, nullptr, 3, nullptr, 0);
+    ESP_ERROR_CHECK(pcf85063a_set_time_date(static_cast<pcf85063a_dev_t *>(handle), datetime));
+    xTaskCreatePinnedToCore(pcf85063_task, "pcf85063", 3 * 1024, handle, 3, nullptr, 0);
 }
