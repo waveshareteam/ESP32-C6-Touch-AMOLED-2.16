@@ -15,7 +15,9 @@ ESP32-C6-Touch-AMOLED-2.16 development board. Use the onboard microphones and a 
 In this directory, use [the listed ESP-IDF release](../../../README.md).
 
 ```bash
-idf.py set-target esp32c6 build flash monitor
+python -m pip install --upgrade esp-bmgr-assist
+idf.py bmgr -b esp32_c6_touch_amoled_2_16
+idf.py build flash monitor
 ```
 
 ## Expected Result
@@ -24,4 +26,4 @@ Tap **Recording**, speak, then tap **Play Recording** after recording ends. **Pl
 
 ## Troubleshooting
 
-Flash the full project to include `main/pcm/mood.pcm` in the storage image. Make a new recording after each restart before playing it back.
+Flash the full project to include `main/pcm/mood.pcm` and make a new recording after each restart. If mounting fails, the example formats the `storage` partition and erases its files.

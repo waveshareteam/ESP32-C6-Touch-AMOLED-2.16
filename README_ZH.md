@@ -44,6 +44,8 @@
 
 ### ESP-IDF
 
+构建前在各工程目录中使用 [ESP Board Manager](examples/esp-idf/README_ZH.md) 选择 `esp32_c6_touch_amoled_2_16`。
+
 | 示例 | 主要功能 |
 | --- | --- |
 | [01_AXP2101_Test](examples/esp-idf/01_AXP2101_Test/README_ZH.md) | 读取 AXP2101 的电池电压和充电状态。 |

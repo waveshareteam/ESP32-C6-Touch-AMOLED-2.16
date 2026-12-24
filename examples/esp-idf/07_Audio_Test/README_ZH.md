@@ -15,7 +15,9 @@ ESP32-C6-Touch-AMOLED-2.16 开发板。使用板载麦克风和连接到开发�
 使用[首页指定的 ESP-IDF 版本](../../../README_ZH.md)，在本目录运行以下命令。
 
 ```bash
-idf.py set-target esp32c6 build flash monitor
+python -m pip install --upgrade esp-bmgr-assist
+idf.py bmgr -b esp32_c6_touch_amoled_2_16
+idf.py build flash monitor
 ```
 
 ## 预期现象
@@ -24,4 +26,4 @@ idf.py set-target esp32c6 build flash monitor
 
 ## 常见问题
 
-请烧录完整工程，以便写入含 `main/pcm/mood.pcm` 的存储镜像。重启后要先录音才能回放。
+请烧录完整工程以写入 `main/pcm/mood.pcm`，重启后要先录音才能回放。挂载失败时示例会格式化 `storage` 分区并清空其中的文件。

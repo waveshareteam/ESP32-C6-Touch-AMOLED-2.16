@@ -15,7 +15,9 @@ ESP32-C6-Touch-AMOLED-2.16 development board.
 In this directory, use [the listed ESP-IDF release](../../../README.md).
 
 ```bash
-idf.py set-target esp32c6 build flash monitor
+python -m pip install --upgrade esp-bmgr-assist
+idf.py bmgr -b esp32_c6_touch_amoled_2_16
+idf.py build flash monitor
 ```
 
 ## Expected Result

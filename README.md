@@ -44,6 +44,8 @@ To restore the original demo, use the [factory image and instructions](firmware/
 
 ### ESP-IDF
 
+Select `esp32_c6_touch_amoled_2_16` with [ESP Board Manager](examples/esp-idf/README.md) in each project before building.
+
 | Example | Main feature |
 | --- | --- |
 | [01_AXP2101_Test](examples/esp-idf/01_AXP2101_Test/) | Read the AXP2101 battery voltage and charging state. |

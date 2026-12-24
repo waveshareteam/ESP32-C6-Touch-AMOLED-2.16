@@ -16,8 +16,7 @@
   offsets or names, stale ESP-IDF metadata paths, and unsafe shell filenames.
 - Add first-party English and Simplified Chinese documentation with a symmetric
   product homepage.
-- Migrate all ESP-IDF examples from duplicated board wrappers to the shared
-  ESP32-C6-Touch-AMOLED-2.16 BSP, pinned to its review commit until release.
+- Select `esp32_c6_touch_amoled_2_16` from Waveshare Boards 0.4.1 in all eight ESP-IDF projects.
 
 ## 1.0.0 - 2026-03-30
 

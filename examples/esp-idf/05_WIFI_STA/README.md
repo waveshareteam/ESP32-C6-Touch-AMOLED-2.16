@@ -17,7 +17,9 @@ Set the SSID and station password in `main/main.cpp` to match your network befor
 In this directory, use [the listed ESP-IDF release](../../../README.md).
 
 ```bash
-idf.py set-target esp32c6 build flash monitor
+python -m pip install --upgrade esp-bmgr-assist
+idf.py bmgr -b esp32_c6_touch_amoled_2_16
+idf.py build flash monitor
 ```
 
 ## Expected Result

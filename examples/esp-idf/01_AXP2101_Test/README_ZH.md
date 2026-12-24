@@ -15,7 +15,9 @@ ESP32-C6-Touch-AMOLED-2.16 开发板。检查充电状态时需要电池。
 使用[首页指定的 ESP-IDF 版本](../../../README_ZH.md)，在本目录运行以下命令。
 
 ```bash
-idf.py set-target esp32c6 build flash monitor
+python -m pip install --upgrade esp-bmgr-assist
+idf.py bmgr -b esp32_c6_touch_amoled_2_16
+idf.py build flash monitor
 ```
 
 ## 预期现象

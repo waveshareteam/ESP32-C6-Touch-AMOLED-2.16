@@ -2,22 +2,17 @@
 
 [English](HARDWARE_VALIDATION.md) | [简体中文](HARDWARE_VALIDATION_ZH.md)
 
-8 个 ESP-IDF 工程共用[本型号 BSP](https://github.com/waveshareteam/Waveshare-ESP32-components/tree/6dfe9e55d7ebbb6dc0de0176feb063bc9b04c69d/bsp/esp32_c6_touch_amoled_2_16)。
-Arduino 草图使用 [board_config](../examples/arduino/libraries/board_config/src/)，音频草图在 [board_cfg.h](../examples/arduino/examples/07_Audio_Test/src/codec_board/board_cfg.h) 中选择 `C6_AMOLED_2_16`。
-两套示例均未按 PCB 修订号选板。标准款带电池，-EN 款不带电池。
+全部 8 个 ESP-IDF 工程都选择 `esp32_c6_touch_amoled_2_16`。标准款带电池，-EN 款不带电池。两者均无独立的 PCB 修订号选项。
 
-| 接口 | 软件配置 |
+[Waveshare Boards 0.4.1](https://github.com/waveshareteam/waveshare_boards/tree/v0.4.1/boards/esp32_c6_touch_amoled_2_16) 提供设备定义和启动回调。各工程按名称初始化所需设备。
+
+| 工程 | 设备用法 |
 | --- | --- |
-| I²C0 | SCL 7，SDA 8。AXP2101 地址 0x34，QMI8658 地址 0x6B，PCF85063A 地址 0x51，触控地址 0x5A。 |
-| 显示 | SPI2 QSPI，40 MHz，480 × 480 RGB565。时钟 0，D0–D3 对应 1–4，片选 15。用命令 0x51 调节亮度。 |
-| microSD | 与显示共用 SPI2。时钟 0，MOSI 1，MISO 2，片选 6。 |
-| 音频 | MCLK 19，BCLK 20，LRCK 22，输入 21，输出 23。两个音频示例均使用 16 kHz。 |
-| 触控 | 复位 11，中断 5。ESP-IDF 的复位和中断为低有效，交换 XY 并镜像 Y。Arduino 轮询读取，在 `Cst9217Touch::read` 中转换坐标。 |
+| 全部 | SH8601 和 CST9217 用于 480 × 480 的 LVGL 触控界面。显示通过 AXP2101 的 ALDO3 复位。触控复位和中断均为低有效，交换 XY 并镜像 Y。 |
+| 01–03 | 共用 I²C 总线，分别读取 AXP2101 状态、采样 QMI8658、设置并读取 PCF85063A 时钟。 |
+| 04 | microSD 与显示共用 SPI2，挂载失败不会格式化卡。 |
+| 05–06 | 状态界面不可用时仍可启动 Wi-Fi。 |
+| 07 | 先挂载名为 `storage` 的 SPIFFS 分区，再启动显示和音频。挂载失败会格式化该分区。ES8311 和 ES7210 的 7 位地址分别为 0x18 和 0x40，ALDO2 控制功放。 |
+| 09 | 通过板包的 AMOLED 亮度接口循环调光。 |
 
-## 上板核对项
-
-- [原理图](../hardware/schematic/ESP32-C6-Touch-AMOLED-2.16-Schematic.pdf)引脚表把 LCD 复位标在 GPIO10，图中 R16 又将 LCD_RESET 接到 ALDO3。两套示例均控制 ALDO3。ESP-IDF 先关再开，每步等待 100 ms，Arduino 在此之前还会先开启 100 ms。
-- ESP-IDF 将 ALDO4 设为 1.8 V，Arduino 将其设为 3.3 V。
-- [商品文档](https://docs.waveshare.net/ESP32-C6-Touch-AMOLED-2.16/)列出 CO5300 和 CST9220。软件使用 SH8601 和 CST9217 驱动，驱动名无法单独证明实装芯片型号。
-
-上板验证供电、复位、触控方向、音频、存储和 Wi-Fi 时，请记录 PCB 修订号及所用镜像。
+Arduino 继续使用独立的[板级库](../examples/arduino/libraries/board_config/src/)。ESP-IDF 将 ALDO4 设为 1.8 V，Arduino 设为 3.3 V，请分别沿用各框架的配置。
